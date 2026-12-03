@@ -1,6 +1,7 @@
 package interpreter.model;
 
 import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.NopStmt;
 import interpreter.model.value.IntValue;
@@ -47,7 +48,7 @@ class PrgStateTest {
                 new BufferedReader(new StringReader("")));
         state.getHeap().allocate(new IntValue(20));
 
-        assertEquals("ExeStack:\nnop\nSymTable:\nx --> 5\nOut:\n5\nFileTable:\nf.in\n"
+        assertEquals("Id: " + state.getId() + "\nExeStack:\nnop\nSymTable:\nx --> 5\nOut:\n5\nFileTable:\nf.in\n"
                 + "Heap:\n1 --> 20\n", state.toLogString());
     }
 
@@ -66,5 +67,33 @@ class PrgStateTest {
     void anEmptyHeapGivesAnEmptyHeapSection() {
         PrgState state = PrgState.of(new NopStmt());
         assertTrue(state.toLogString().endsWith("FileTable:\nHeap:\n"));
+    }
+
+    @Test
+    void twoProgramStatesGetDifferentIds() {
+        PrgState first = PrgState.of(new NopStmt());
+        PrgState second = PrgState.of(new NopStmt());
+        assertNotEquals(first.getId(), second.getId());
+    }
+
+    @Test
+    void aStateIsCompletedWhenItsStackIsEmpty() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+        assertTrue(state.isNotCompleted());
+        state.oneStep();
+        assertFalse(state.isNotCompleted());
+    }
+
+    @Test
+    void oneStepRunsTheTopStatementAndCreatesNoThread() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+        assertTrue(state.oneStep().isEmpty());
+    }
+
+    @Test
+    void oneStepOnAnEmptyStackThrows() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+        state.oneStep();
+        assertThrows(StatementException.class, state::oneStep);
     }
 }

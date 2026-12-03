@@ -178,14 +178,6 @@ class ControllerTest {
     }
 
     @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
-        PrgState state = run(new NopStmt());
-        Controller controller = new Controller(newRepo(state), false);
-        var ex = assertThrows(StatementException.class, () -> controller.oneStep(state));
-        assertEquals("program state stack is empty", ex.getMessage());
-    }
-
-    @Test
     void assigningToUndeclaredVariableStopsTheProgram() {
         IStmt program = new AssignStmt("x", new ValueExp(new IntValue(1)));
         assertThrows(StatementException.class, () -> run(program));

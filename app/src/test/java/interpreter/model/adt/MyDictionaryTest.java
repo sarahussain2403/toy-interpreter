@@ -41,6 +41,7 @@ class MyDictionaryTest {
         dict.update("a", 9);
         assertEquals(9, dict.lookup("a"));
     }
+
     @Test
     void removeDeletesTheKey() throws ADTException {
         IDictionary<String, Integer> d = new MyDictionary<>();
@@ -73,5 +74,24 @@ class MyDictionaryTest {
     @Test
     void updateOfMissingKeyThrows() {
         assertThrows(ADTException.class, () -> dict.update("x", 1));
+    }
+
+    @Test
+    void copyHasTheSameEntries() {
+        dict.put("a", 1);
+        dict.put("b", 2);
+        assertEquals(Map.of("a", 1, "b", 2), dict.copy().toMap());
+    }
+
+    @Test
+    void aChangeInTheCopyIsNotSeenInTheOriginal() throws ADTException {
+        dict.put("a", 1);
+        IDictionary<String, Integer> copy = dict.copy();
+
+        copy.update("a", 2);
+
+        assertNotSame(dict, copy);
+        assertEquals(1, dict.lookup("a"));
+        assertEquals(2, copy.lookup("a"));
     }
 }

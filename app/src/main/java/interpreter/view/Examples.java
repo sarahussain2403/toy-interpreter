@@ -9,7 +9,6 @@ import interpreter.model.type.StringType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
-import interpreter.model.stmt.NewStmt;
 
 public class Examples {
 
@@ -75,6 +74,7 @@ public class Examples {
                                             new RelationalExp(RelOp.LT, new VarExp("a"), new VarExp("b")),
                                             new PrintStmt(new VarExp("a")),
                                             new PrintStmt(new VarExp("b")))))));
+
     public static final IStmt EX6 = new CompStmt(
             new VarDeclStmt("v", new RefType(new IntType())),
             new CompStmt(
@@ -100,6 +100,7 @@ public class Examples {
                                             new PrintStmt(new ArithExp(ArithOp.ADD,
                                                     new ReadHeapExp(new ReadHeapExp(new VarExp("a"))),
                                                     new ValueExp(new IntValue(5)))))))));
+
     public static final IStmt EX8 = new CompStmt(
             new VarDeclStmt("v", new RefType(new IntType())),
             new CompStmt(
@@ -111,6 +112,7 @@ public class Examples {
                                     new PrintStmt(new ArithExp(ArithOp.ADD,
                                             new ReadHeapExp(new VarExp("v")),
                                             new ValueExp(new IntValue(5))))))));
+
     public static final IStmt EX9 = new CompStmt(
             new VarDeclStmt("v", new RefType(new IntType())),
             new CompStmt(
@@ -122,6 +124,7 @@ public class Examples {
                                     new CompStmt(
                                             new NewStmt("v", new ValueExp(new IntValue(30))),
                                             new PrintStmt(new ReadHeapExp(new ReadHeapExp(new VarExp("a")))))))));
+
     public static final IStmt EX10 = new CompStmt(
             new VarDeclStmt("v", new IntType()),
             new CompStmt(
@@ -135,9 +138,4 @@ public class Examples {
                                                     new VarExp("v"),
                                                     new ValueExp(new IntValue(1)))))),
                             new PrintStmt(new VarExp("v")))));
-    public static final IStmt EX11 = new CompStmt(
-            new VarDeclStmt("a", new IntType()),
-            new CompStmt(
-                    new NewStmt("a", new ValueExp(new IntValue(2))),
-                    new PrintStmt(new VarExp("a"))));
 }

@@ -3,12 +3,14 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import interpreter.model.exp.ReadHeapExp;
 import interpreter.model.exp.RelOp;
 import interpreter.model.exp.RelationalExp;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.exp.VarExp;
 import interpreter.model.stmt.AssignStmt;
 import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.ForkStmt;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.NewStmt;
 import interpreter.model.stmt.NopStmt;
@@ -43,7 +45,11 @@ class ControllerTest {
 
     private PrgState run(IStmt program) throws MyException {
         PrgState state = PrgState.of(program);
-        new Controller(newRepo(state), false).allStep();
+        try {
+            new Controller(newRepo(state), false).allStep();
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
         return state;
     }
 
@@ -194,11 +200,11 @@ class ControllerTest {
     }
 
     @Test
-    void logFileHasABlockForTheStartAndTwoForEachStep() throws Exception {
+    void logFileHasTwoBlocksForEachStep() throws Exception {
         run(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));
         int blocks = log.split("ExeStack:", -1).length - 1;
-        assertEquals(11, blocks);
+        assertEquals(10, blocks);
     }
 
     @Test
@@ -222,10 +228,57 @@ class ControllerTest {
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new CompStmt(
                         new NewStmt("v", new ValueExp(new IntValue(20))),
-                        new NewStmt("v", new ValueExp(new IntValue(30)))));
+                        new CompStmt(
+                                new NewStmt("v", new ValueExp(new IntValue(30))),
+                                new NopStmt())));
 
         PrgState state = run(program);
 
         assertEquals(Map.of(2, new IntValue(30)), state.getHeap().getContent());
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyTheRunningStates() throws MyException {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+        completed.oneStep();
+        Controller controller = new Controller(newRepo(running), false);
+
+        List<PrgState> result = controller.removeCompletedPrg(List.of(running, completed));
+
+        assertEquals(List.of(running), result);
+    }
+
+    @Test
+    void example11GivesTheResultOfTheForkExample() throws MyException {
+        PrgState main = run(Examples.EX11);
+
+        List<Integer> out = main.getOut().toList().stream()
+                .map(v -> ((IntValue) v).val())
+                .sorted()
+                .toList();
+        assertEquals(List.of(10, 30, 30, 32), out);
+        assertEquals(new IntValue(10), main.getSymTable().lookup("v"));
+        assertEquals(Map.of(1, new IntValue(30)), main.getHeap().getContent());
+    }
+
+    @Test
+    void aLocationReachableOnlyFromAChildThreadIsKept() throws MyException {
+        IStmt mainRest = new NopStmt();
+        for (int i = 0; i < 10; i++) {
+            mainRest = new CompStmt(new NopStmt(), mainRest);
+        }
+        IStmt child = new CompStmt(
+                new VarDeclStmt("b", new RefType(new IntType())),
+                new CompStmt(
+                        new NewStmt("b", new ValueExp(new IntValue(7))),
+                        new CompStmt(
+                                new NopStmt(),
+                                new PrintStmt(new ReadHeapExp(new VarExp("b"))))));
+        IStmt program = new CompStmt(new ForkStmt(child), mainRest);
+
+        PrgState main = run(program);
+
+        assertEquals(List.of(new IntValue(7)), main.getOut().toList());
     }
 }

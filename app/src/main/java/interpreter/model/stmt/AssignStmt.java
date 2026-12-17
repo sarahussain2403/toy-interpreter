@@ -4,8 +4,11 @@ import java.util.Optional;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
 public record AssignStmt(String id, IExp exp) implements IStmt {
@@ -27,5 +30,19 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
     @Override
     public String toString() {
         return id + " = " + exp;
+    }
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!typeEnv.isDefined(id)) {
+            throw new TypeCheckException("variable " + id + " is not declared");
+        }
+        IType typeVar = typeEnv.lookup(id);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(typeExp)) {
+            throw new TypeCheckException("assignment " + this + ": the variable has type "
+                    + typeVar + ", the expression has type " + typeExp);
+        }
+        return typeEnv;
     }
 }

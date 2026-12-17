@@ -4,7 +4,9 @@ import java.util.Optional;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.type.IType;
 
 public record VarDeclStmt(String name, IType type) implements IStmt {
@@ -21,5 +23,14 @@ public record VarDeclStmt(String name, IType type) implements IStmt {
     @Override
     public String toString() {
         return type + " " + name;
+    }
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (typeEnv.isDefined(name)) {
+            throw new TypeCheckException("variable " + name + " is already declared");
+        }
+        typeEnv.put(name, type);
+        return typeEnv;
     }
 }

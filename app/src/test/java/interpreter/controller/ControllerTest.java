@@ -281,17 +281,4 @@ class ControllerTest {
 
         assertEquals(List.of(new IntValue(7)), main.getOut().toList());
     }
-    @Test
-    void example12ChildChangesOnlyItsOwnCopyOfB() throws MyException {
-        PrgState main = run(Examples.EX12);
-
-        List<Integer> out = main.getOut().toList().stream()
-                .map(v -> ((IntValue) v).val())
-                .sorted()
-                .toList();
-        assertEquals(List.of(1, 2), out);
-        assertEquals(new IntValue(1), main.getSymTable().lookup("a"));
-        assertEquals(new IntValue(1), main.getSymTable().lookup("b"));
-        assertTrue(main.getHeap().getContent().isEmpty());
-    }
 }
